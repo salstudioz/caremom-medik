@@ -1,0 +1,1524 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel - CAREMOM{% endblock %}
+
+
+
+{% block nav_links %}
+<li><a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a></li>
+<li><a href="{{ url_for('getrecommendation') }}"><i class="fas fa-stethoscope"></i> Rekomendasi</a></li>
+<li><a href="{{ url_for('result') }}"><i class="fas fa-chart-line"></i> Hasil</a></li>
+<li><a href="{{ url_for('admin') }}" class="active"><i class="fas fa-cog"></i> Admin</a></li>
+<li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Admin Content -->
+<section class="container" style="margin-top: 2rem;">
+    <div class="admin-grid">
+        <!-- Sidebar -->
+        <div class="admin-sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-cogs"></i> Admin Menu</h3>
+                <div class="admin-info">
+                    <small>Logged in as: <strong>{{ session.username }}</strong></small>
+                </div>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active" data-tab="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="#" data-tab="users"><i class="fas fa-users"></i> Manage Users</a></li>
+                <li><a href="#" data-tab="recommendations"><i class="fas fa-chart-line"></i> Data Recommendations</a></li>
+                <li><a href="#" data-tab="nutrition"><i class="fas fa-utensils"></i> Nutrition Standards</a></li>
+                <li><a href="#" data-tab="supplements"><i class="fas fa-pills"></i> Supplement Data</a></li>
+                <li><a href="#" data-tab="rules"><i class="fas fa-cogs"></i> Forward Chaining Rules</a></li>
+                <li><a href="#" data-tab="system"><i class="fas fa-server"></i> System Logs</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="admin-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="tab-content">
+                <div class="d-flex justify-between align-center mb-4">
+                    <h2><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+                    <button class="btn btn-primary" id="refreshStats">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalUsers">0</h3>
+                            <p>Total Pengguna</p>
+                            <small id="todayUsers">0 hari ini</small>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalRecommendations">0</h3>
+                            <p>Total Rekomendasi</p>
+                            <small id="todayRecommendations">0 hari ini</small>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="activeRules">0</h3>
+                            <p>Aturan Aktif</p>
+                            <small>Sistem Pakar</small>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="activeSupplements">0</h3>
+                            <p>Suplemen Aktif</p>
+                            <small>Data Master</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts and Distribution -->
+                <div class="dashboard-charts">
+                    <div class="chart-card">
+                        <h4><i class="fas fa-baby"></i> Distribusi Trimester</h4>
+                        <div id="trimesterDistribution" class="distribution-list">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-spinner fa-spin"></i> Memuat data...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h4><i class="fas fa-bolt"></i> Aktivitas Terbaru</h4>
+                        <div id="recentActivity" class="activity-list">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-spinner fa-spin"></i> Memuat aktivitas...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions mt-4">
+                    <h4><i class="fas fa-rocket"></i> Quick Actions</h4>
+                    <br>
+                    <div class="action-grid">
+                        <div class="action-card">
+                            <i class="fas fa-users"></i>
+                            <h3>Manage Users</h3>
+                            <p>Kelola data pengguna dan akses</p>
+                            <button class="btn btn-primary mt-2" onclick="showTab('users')">
+                                Kelola Users
+                            </button>
+                        </div>
+
+                        <div class="action-card">
+                            <i class="fas fa-cogs"></i>
+                            <h3>Manage Rules</h3>
+                            <p>Kelola aturan sistem pakar</p>
+                            <button class="btn btn-primary mt-2" onclick="showTab('rules')">
+                                Kelola Rules
+                            </button>
+                        </div>
+
+                        <div class="action-card">
+                            <i class="fas fa-database"></i>
+                            <h3>Data Management</h3>
+                            <p>Kelola data master dan standar</p>
+                            <button class="btn btn-primary mt-2" onclick="showTab('nutrition')">
+                                Kelola Data
+                            </button>
+                        </div>
+
+                        <div class="action-card">
+                            <i class="fas fa-file-export"></i>
+                            <h3>Export Data</h3>
+                            <p>Ekspor data untuk analisis</p>
+                            <button class="btn btn-outline mt-2" onclick="exportSystemData()">
+                                Ekspor Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="users-tab" class="tab-content hidden">
+                <div class="d-flex justify-between align-center mb-4">
+                    <h2><i class="fas fa-users"></i> Manage Users</h2>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" id="refreshUsers">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn btn-success" onclick="exportUsersData()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Users Filter -->
+                <div class="filter-section mb-4">
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label class="form-label">Role</label>
+                            <select id="userRoleFilter" class="form-select" onchange="filterUsers()">
+                                <option value="">Semua Role</option>
+                                <option value="user">User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select id="userStatusFilter" class="form-select" onchange="filterUsers()">
+                                <option value="">Semua Status</option>
+                                <option value="active">Aktif</option>
+                                <option value="inactive">Nonaktif</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pencarian</label>
+                            <input type="text" id="userSearch" class="form-control" placeholder="Cari username atau email..." onkeyup="filterUsers()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table" id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User Info</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Tanggal Daftar</th>
+                                <th>Login Terakhir</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    <div class="loading-spinner">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        <span>Memuat data pengguna...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="table-footer">
+                    <div id="usersPagination" class="pagination-container">
+                        <!-- Pagination akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations Tab -->
+            <div id="recommendations-tab" class="tab-content hidden">
+                <div class="d-flex justify-between align-center mb-4">
+                    <h2><i class="fas fa-chart-line"></i> Data Recommendations</h2>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" id="refreshRecommendations">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn btn-success" onclick="exportRecommendationsData()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recommendations Filter -->
+                <div class="filter-section mb-4">
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label class="form-label">Trimester</label>
+                            <select id="recommendationTrimesterFilter" class="form-select" onchange="filterRecommendations()">
+                                <option value="">Semua Trimester</option>
+                                <option value="1">Trimester 1</option>
+                                <option value="2">Trimester 2</option>
+                                <option value="3">Trimester 3</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tanggal</label>
+                            <input type="date" id="recommendationDateFilter" class="form-control" onchange="filterRecommendations()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pencarian</label>
+                            <input type="text" id="recommendationSearch" class="form-control" placeholder="Cari nama pengguna..." onkeyup="filterRecommendations()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table" id="recommendationsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Trimester</th>
+                                <th>Tanggal</th>
+                                <th>Suplemen</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recommendationsTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <div class="loading-spinner">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        <span>Memuat data rekomendasi...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="table-footer">
+                    <div id="recommendationsPagination" class="pagination-container">
+                        <!-- Pagination akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nutrition Standards Tab -->
+            <div id="nutrition-tab" class="tab-content hidden">
+                <div class="d-flex justify-between align-center mb-4">
+                    <h2><i class="fas fa-utensils"></i> Standar Kebutuhan Gizi</h2>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" id="refreshNutrition">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn btn-success" onclick="exportNutritionData()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <div class="info-card mb-4">
+                    <div class="info-header">
+                        <i class="fas fa-info-circle"></i>
+                        <h4>Informasi Standar Gizi</h4>
+                    </div>
+                    <p>Standar kebutuhan gizi berdasarkan Angka Kecukupan Gizi (AKG) 2023 untuk ibu hamil. Data ini digunakan sebagai dasar perhitungan rekomendasi sistem.</p>
+                </div>
+
+                <div id="nutritionStandardsContainer" class="nutrition-standards-grid">
+                    <div class="text-center">
+                        <div class="loading-spinner">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <span>Memuat data standar gizi...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reference Information -->
+                <div class="reference-section mt-4">
+                    <h4><i class="fas fa-book"></i> Referensi</h4>
+                    <div class="reference-content">
+                        <p><strong>Sumber:</strong> Angka Kecukupan Gizi (AKG) 2023 - Kementerian Kesehatan RI</p>
+                        <p><strong>Keterangan:</strong> Nilai berdasarkan kebutuhan rata-rata ibu hamil dengan aktivitas sedang</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supplements Tab -->
+            <div id="supplements-tab" class="tab-content hidden">
+                <div class="d-flex justify-between align-center mb-4">
+                    <h2><i class="fas fa-pills"></i> Data Master Suplemen</h2>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" id="refreshSupplements">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn btn-success" id="addSupplementBtn">
+                            <i class="fas fa-plus"></i> Tambah Suplemen
+                        </button>
+                        <button class="btn btn-outline" onclick="exportSupplementsData()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Supplements Filter -->
+                <div class="filter-section mb-4">
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label class="form-label">Jenis</label>
+                            <select id="supplementTypeFilter" class="form-select" onchange="filterSupplements()">
+                                <option value="">Semua Jenis</option>
+                                <option value="vitamin">Vitamin</option>
+                                <option value="mineral">Mineral</option>
+                                <option value="herbal">Herbal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select id="supplementStatusFilter" class="form-select" onchange="filterSupplements()">
+                                <option value="">Semua Status</option>
+                                <option value="active">Aktif</option>
+                                <option value="inactive">Nonaktif</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pencarian</label>
+                            <input type="text" id="supplementSearch" class="form-control" placeholder="Cari nama suplemen..." onkeyup="filterSupplements()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table" id="supplementsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama Suplemen</th>
+                                <th>Jenis</th>
+                                <th>Dosis Rekomendasi</th>
+                                <th>Manfaat</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="supplementsTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    <div class="loading-spinner">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        <span>Memuat data suplemen...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="table-footer">
+                    <div id="supplementsPagination" class="pagination-container">
+                        <!-- Pagination akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rules Tab -->
+            <div id="rules-tab" class="tab-content hidden">
+                <div class="d-flex justify-between align-center mb-4">
+                    <h2><i class="fas fa-cogs"></i> Forward Chaining Rules</h2>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" id="refreshRules">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn btn-success" id="addRuleBtn">
+                            <i class="fas fa-plus"></i> Tambah Rule
+                        </button>
+                        <button class="btn btn-outline" onclick="exportRulesData()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rules Statistics -->
+                <div class="rules-stats mb-4">
+                    <div class="stat-cards-small">
+                        <div class="stat-card-small">
+                            <div class="stat-number" id="totalRules">0</div>
+                            <div class="stat-label">Total Rules</div>
+                        </div>
+                        <div class="stat-card-small">
+                            <div class="stat-number" id="activeRulesCount">0</div>
+                            <div class="stat-label">Rules Aktif</div>
+                        </div>
+                        <div class="stat-card-small">
+                            <div class="stat-number" id="inactiveRulesCount">0</div>
+                            <div class="stat-label">Rules Nonaktif</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rules Filter -->
+                <div class="filter-section mb-4">
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select id="ruleStatusFilter" class="form-select" onchange="filterRules()">
+                                <option value="">Semua Status</option>
+                                <option value="active">Aktif</option>
+                                <option value="inactive">Nonaktif</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Prioritas</label>
+                            <select id="rulePriorityFilter" class="form-select" onchange="filterRules()">
+                                <option value="">Semua Prioritas</option>
+                                <option value="1">Rendah</option>
+                                <option value="2">Sedang</option>
+                                <option value="3">Tinggi</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pencarian</label>
+                            <input type="text" id="ruleSearch" class="form-control" placeholder="Cari kode atau nama rule..." onkeyup="filterRules()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table" id="rulesTable">
+                        <thead>
+                            <tr>
+                                <th>Kode</th>
+                                <th>Nama Aturan</th>
+                                <th>Prioritas</th>
+                                <th>Status</th>
+                                <th>Dibuat</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rulesTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <div class="loading-spinner">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        <span>Memuat data rules...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="table-footer">
+                    <div id="rulesPagination" class="pagination-container">
+                        <!-- Pagination akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Logs Tab -->
+            <div id="system-tab" class="tab-content hidden">
+                <div class="d-flex justify-between align-center mb-4">
+                    <h2><i class="fas fa-server"></i> System Logs</h2>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" id="refreshLogs">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn btn-outline" onclick="clearOldLogs()">
+                            <i class="fas fa-trash"></i> Hapus Log Lama
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Logs Filter -->
+                <div class="filter-section mb-4">
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label class="form-label">Aksi</label>
+                            <select id="logActionFilter" class="form-select" onchange="filterLogs()">
+                                <option value="">Semua Aksi</option>
+                                <option value="login">Login</option>
+                                <option value="create">Buat Data</option>
+                                <option value="update">Update Data</option>
+                                <option value="delete">Hapus Data</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tanggal</label>
+                            <input type="date" id="logDateFilter" class="form-control" onchange="filterLogs()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">User</label>
+                            <input type="text" id="logUserFilter" class="form-control" placeholder="Cari user..." onkeyup="filterLogs()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table" id="logsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Waktu</th>
+                                <th>User</th>
+                                <th>Aksi</th>
+                                <th>Deskripsi</th>
+                                <th>IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <div class="loading-spinner">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        <span>Memuat data logs...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="table-footer">
+                    <div id="logsPagination" class="pagination-container">
+                        <!-- Pagination akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+</section>
+
+
+<!-- Tambahkan tab System Health setelah System Logs -->
+<div id="system-health-tab" class="tab-content hidden">
+    <div class="d-flex justify-between align-center mb-4">
+        <h2><i class="fas fa-heartbeat"></i> System Health & Performance</h2>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" id="refreshSystemHealth">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+            <button class="btn btn-success" onclick="createBackup()">
+                <i class="fas fa-database"></i> Backup Database
+            </button>
+            <button class="btn btn-warning" onclick="clearCache()">
+                <i class="fas fa-broom"></i> Clear Cache
+            </button>
+        </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="stats-grid mb-4">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-database"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="dbSize">0 MB</h3>
+                <p>Database Size</p>
+                <small>Total storage used</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-exchange-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="totalRequests">0</h3>
+                <p>Total Requests</p>
+                <small id="todayRequests">0 today</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="activeUsersToday">0</h3>
+                <p>Active Users Today</p>
+                <small>Unique users</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="errorCount">0</h3>
+                <p>Recent Errors</p>
+                <small>Last 10 errors</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Database Tables -->
+    <div class="chart-card mb-4">
+        <h4><i class="fas fa-table"></i> Database Tables</h4>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Table Name</th>
+                        <th>Row Count</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tableStatsBody">
+                    <tr>
+                        <td colspan="3" class="text-center">
+                            <div class="loading-spinner">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <span>Memuat statistik tabel...</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Errors -->
+    <div class="chart-card">
+        <h4><i class="fas fa-exclamation-circle"></i> Recent Errors</h4>
+        <div id="recentErrorsList" class="errors-list">
+            <div class="text-center text-muted">
+                <i class="fas fa-spinner fa-spin"></i> Memuat data error...
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal untuk Detail User -->
+<div id="userDetailModal" class="modal">
+    <div class="modal-content" style="max-width: 900px;">
+        <div class="modal-header">
+            <h3 id="userDetailTitle">Detail Pengguna</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="userDetailContent">
+                <!-- Content will be loaded by JavaScript -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline modal-close">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal untuk Detail Rekomendasi -->
+<div id="recommendationDetailModal" class="modal">
+    <div class="modal-content" style="max-width: 1000px;">
+        <div class="modal-header">
+            <h3 id="recommendationDetailTitle">Detail Rekomendasi</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="recommendationDetailContent">
+                <!-- Content will be loaded by JavaScript -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline modal-close">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal untuk Edit Nutrition Standard -->
+<div id="editNutritionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Standar Gizi - Trimester <span id="editTrimesterDisplay"></span></h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="editNutritionForm">
+                <input type="hidden" id="editTrimester">
+                <div class="nutrition-form-grid">
+                    <div class="form-group">
+                        <label for="editKalori" class="form-label">Kalori (kkal) *</label>
+                        <input type="number" id="editKalori" class="form-control" required step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="editProtein" class="form-label">Protein (g) *</label>
+                        <input type="number" id="editProtein" class="form-control" required step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="editKarbohidrat" class="form-label">Karbohidrat (g) *</label>
+                        <input type="number" id="editKarbohidrat" class="form-control" required step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="editLemak" class="form-label">Lemak (g) *</label>
+                        <input type="number" id="editLemak" class="form-control" required step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="editZatBesi" class="form-label">Zat Besi (mg) *</label>
+                        <input type="number" id="editZatBesi" class="form-control" required step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="editKalsium" class="form-label">Kalsium (mg) *</label>
+                        <input type="number" id="editKalsium" class="form-control" required step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="editAsamFolat" class="form-label">Asam Folat (mcg) *</label>
+                        <input type="number" id="editAsamFolat" class="form-control" required step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="editVitaminD" class="form-label">Vitamin D (IU) *</label>
+                        <input type="number" id="editVitaminD" class="form-control" required step="1">
+                    </div>
+                </div>
+                <div class="d-flex justify-between mt-4">
+                    <button type="button" class="btn btn-outline modal-close">Batal</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Update Standar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Rule Modal -->
+<div id="ruleModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="ruleModalTitle">Tambah Rule Baru</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <form id="ruleForm">
+            <input type="hidden" id="ruleId">
+
+            <div class="form-group">
+                <label for="kode_aturan" class="form-label">Kode Aturan *</label>
+                <input type="text" id="kode_aturan" class="form-control" required placeholder="Contoh: R001">
+                <small class="form-text">Format: R diikuti 3 digit angka</small>
+            </div>
+
+            <div class="form-group">
+                <label for="nama_aturan" class="form-label">Nama Aturan *</label>
+                <input type="text" id="nama_aturan" class="form-control" required placeholder="Nama deskriptif aturan">
+            </div>
+
+            <div class="form-group">
+                <label for="prioritas" class="form-label">Prioritas *</label>
+                <select id="prioritas" class="form-select" required>
+                    <option value="1">Rendah</option>
+                    <option value="2" selected>Sedang</option>
+                    <option value="3">Tinggi</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="kondisi" class="form-label">Kondisi (JSON) *</label>
+                <textarea id="kondisi" class="form-control" rows="4" required placeholder='{"trimester": "1", "riwayat_penyakit": ["anemia"]}'></textarea>
+                <small class="form-text">Format JSON yang valid. Contoh kondisi: trimester, riwayat_penyakit, keluhan, imt, dll.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="aksi" class="form-label">Aksi (JSON) *</label>
+                <textarea id="aksi" class="form-control" rows="4" required placeholder='{"kalori_tambahan": 200, "suplemen": ["Asam Folat"], "catatan": "Penambahan kalori untuk underweight"}'></textarea>
+                <small class="form-text">Format JSON yang valid. Aksi yang tersedia: kalori_tambahan, protein_tambahan, suplemen, suplemen_tambahan, catatan</small>
+            </div>
+
+            <div class="form-group">
+                <label for="status" class="form-label">Status</label>
+                <select id="status" class="form-select" required>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+
+            <div class="d-flex justify-between mt-4">
+                <button type="button" class="btn btn-outline modal-close">Batal</button>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i> Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add/Edit Supplement Modal -->
+<div id="supplementModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="supplementModalTitle">Tambah Suplemen Baru</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <form id="supplementForm">
+            <input type="hidden" id="supplementId">
+
+            <div class="form-group">
+                <label for="nama_suplemen" class="form-label">Nama Suplemen *</label>
+                <input type="text" id="nama_suplemen" class="form-control" required placeholder="Contoh: Asam Folat">
+            </div>
+
+            <div class="form-group">
+                <label for="jenis" class="form-label">Jenis *</label>
+                <select id="jenis" class="form-select" required>
+                    <option value="vitamin">Vitamin</option>
+                    <option value="mineral">Mineral</option>
+                    <option value="herbal">Herbal</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="dosis_rekomendasi" class="form-label">Dosis Rekomendasi *</label>
+                <input type="text" id="dosis_rekomendasi" class="form-control" required placeholder="Contoh: 400-600 mcg/hari">
+            </div>
+
+            <div class="form-group">
+                <label for="manfaat" class="form-label">Manfaat *</label>
+                <textarea id="manfaat" class="form-control" rows="3" required placeholder="Manfaat utama suplemen untuk ibu hamil"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="kontraindikasi" class="form-label">Kontraindikasi</label>
+                <textarea id="kontraindikasi" class="form-control" rows="2" placeholder="Efek samping atau kondisi yang perlu dihindari"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="supplement_status" class="form-label">Status</label>
+                <select id="supplement_status" class="form-select" required>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+
+            <div class="d-flex justify-between mt-4">
+                <button type="button" class="btn btn-outline modal-close">Batal</button>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i> Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Nutrition Standard Edit Modal -->
+<div id="nutritionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="nutritionModalTitle">Edit Standar Gizi</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <form id="nutritionForm">
+            <input type="hidden" id="nutritionTrimester">
+
+            <div class="nutrition-form-grid">
+                <div class="form-group">
+                    <label for="edit_kalori" class="form-label">Kalori (kkal) *</label>
+                    <input type="number" id="edit_kalori" class="form-control" required step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_protein" class="form-label">Protein (g) *</label>
+                    <input type="number" id="edit_protein" class="form-control" required step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_karbohidrat" class="form-label">Karbohidrat (g) *</label>
+                    <input type="number" id="edit_karbohidrat" class="form-control" required step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_lemak" class="form-label">Lemak (g) *</label>
+                    <input type="number" id="edit_lemak" class="form-control" required step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_zat_besi" class="form-label">Zat Besi (mg) *</label>
+                    <input type="number" id="edit_zat_besi" class="form-control" required step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_kalsium" class="form-label">Kalsium (mg) *</label>
+                    <input type="number" id="edit_kalsium" class="form-control" required step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_asam_folat" class="form-label">Asam Folat (mcg) *</label>
+                    <input type="number" id="edit_asam_folat" class="form-control" required step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_vitamin_d" class="form-label">Vitamin D (IU) *</label>
+                    <input type="number" id="edit_vitamin_d" class="form-control" required step="1">
+                </div>
+            </div>
+
+            <div class="d-flex justify-between mt-4">
+                <button type="button" class="btn btn-outline modal-close">Batal</button>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i> Update Standar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal">
+    <div class="modal-content modal-sm">
+        <div class="modal-header">
+            <h3 id="confirmModalTitle">Konfirmasi</h3>
+        </div>
+        <div class="modal-body">
+            <p id="confirmModalMessage">Apakah Anda yakin ingin melanjutkan?</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="hideConfirmModal()">Batal</button>
+            <button type="button" class="btn btn-danger" id="confirmModalButton">Ya, Lanjutkan</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+/* Admin Specific Styles */
+.admin-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 2rem;
+    min-height: calc(100vh - 200px);
+}
+
+.admin-sidebar {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    height: fit-content;
+    position: sticky;
+    top: 2rem;
+}
+
+.sidebar-header {
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.sidebar-header h3 {
+    margin: 0 0 0.5rem 0;
+    color: #2d3748;
+    font-size: 1.25rem;
+}
+
+.admin-info {
+    font-size: 0.875rem;
+    color: #718096;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-menu li {
+    margin-bottom: 0.5rem;
+}
+
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: #4a5568;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-weight: 500;
+}
+
+.sidebar-menu a:hover {
+    background: #f7fafc;
+    color: #2d3748;
+}
+
+.sidebar-menu a.active {
+    background: #e91e63;
+    color: white;
+}
+
+.sidebar-menu a i {
+    width: 20px;
+    text-align: center;
+}
+
+.admin-content {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 2rem;
+}
+
+/* Statistics Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.stat-card:nth-child(2) {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.stat-card:nth-child(3) {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.stat-card:nth-child(4) {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+.stat-icon i {
+    font-size: 1.5rem;
+}
+
+.stat-content h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.stat-content p {
+    margin: 0.25rem 0;
+    opacity: 0.9;
+}
+
+.stat-content small {
+    opacity: 0.8;
+    font-size: 0.875rem;
+}
+
+/* Dashboard Charts */
+.dashboard-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.chart-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border: 1px solid #e2e8f0;
+}
+
+.chart-card h4 {
+    margin: 0 0 1rem 0;
+    color: #2d3748;
+    font-size: 1.125rem;
+}
+
+.distribution-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.distribution-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: #f7fafc;
+    border-radius: 8px;
+}
+
+.distribution-label {
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.distribution-value {
+    color: #e91e63;
+    font-weight: 700;
+}
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: #f7fafc;
+    border-radius: 8px;
+    font-size: 0.875rem;
+}
+
+.activity-icon {
+    width: 32px;
+    height: 32px;
+    background: #e91e63;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+/* Quick Actions */
+.quick-actions {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border: 1px solid #e2e8f0;
+}
+
+.quick-actions h4 {
+    margin: 0 0 1rem 0;
+    color: #2d3748;
+}
+
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.action-card {
+    text-align: center;
+    padding: 1.5rem;
+    background: #f7fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.action-card i {
+    font-size: 2rem;
+    color: #e91e63;
+    margin-bottom: 0.5rem;
+}
+
+.action-card h3 {
+    margin: 0.5rem 0;
+    font-size: 1.125rem;
+    color: #2d3748;
+}
+
+.action-card p {
+    margin: 0;
+    color: #718096;
+    font-size: 0.875rem;
+}
+
+/* Filter Sections */
+.filter-section {
+    background: #f7fafc;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+/* Nutrition Standards */
+.nutrition-standards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.nutrition-standard-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border: 1px solid #e2e8f0;
+}
+
+.standard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.standard-header h4 {
+    margin: 0;
+    color: #2d3748;
+}
+
+.nutrition-grid-small {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.nutrition-grid-small .nutrition-item {
+    text-align: center;
+    padding: 1rem;
+    background: #f7fafc;
+    border-radius: 8px;
+}
+
+.nutrition-grid-small .nutrition-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #e91e63;
+}
+
+.nutrition-grid-small .nutrition-label {
+    font-size: 0.875rem;
+    color: #718096;
+    margin-top: 0.25rem;
+}
+
+/* Rules Statistics */
+.rules-stats {
+    background: #f7fafc;
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.stat-cards-small {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+}
+
+.stat-card-small {
+    text-align: center;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #e91e63;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #718096;
+    margin-top: 0.25rem;
+}
+
+/* Info Cards */
+.info-card {
+    background: #e3f2fd;
+    border: 1px solid #bbdefb;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.info-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.info-header i {
+    color: #1976d2;
+}
+
+.info-header h4 {
+    margin: 0;
+    color: #1976d2;
+}
+
+/* Reference Section */
+.reference-section {
+    background: #f3e5f5;
+    border: 1px solid #e1bee7;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.reference-section h4 {
+    margin: 0 0 1rem 0;
+    color: #7b1fa2;
+}
+
+.reference-content p {
+    margin: 0.5rem 0;
+    color: #4a148c;
+}
+
+/* Nutrition Form Grid */
+.nutrition-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .admin-sidebar {
+        position: static;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .nutrition-form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Loading States */
+.loading-spinner {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: center;
+    padding: 2rem;
+    color: #718096;
+}
+
+.loading-spinner i {
+    color: #e91e63;
+}
+
+/* Table Improvements */
+.table-actions {
+    white-space: nowrap;
+}
+
+.table-actions .btn {
+    margin: 0 0.125rem;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-info small {
+    color: #718096;
+    font-size: 0.875rem;
+}
+
+.truncate-text {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recommendation-preview {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #718096;
+    font-size: 0.875rem;
+}
+
+/* Pagination */
+.table-footer {
+    margin-top: 1.5rem;
+}
+
+.pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: #f7fafc;
+    border-radius: 8px;
+}
+
+.pagination {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.pagination-ellipsis {
+    padding: 0.5rem;
+    color: #718096;
+}
+
+.pagination-info {
+    color: #718096;
+    font-size: 0.875rem;
+}
+
+/* Modal Improvements */
+.modal-sm {
+    max-width: 400px;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

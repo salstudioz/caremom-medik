@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}CAREMOM - Sistem Pakar Rekomendasi Gizi Ibu Hamil{% endblock %}
+
+{% block nav_links %}
+<li><a href="#"><i class="fas fa-home"></i> Beranda</a></li>
+<li><a href="#about"><i class="fas fa-info-circle"></i> Tentang</a></li>
+<li><a href="login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+<li><a href="register"><i class="fas fa-user-plus"></i> Daftar</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1>Selamat Datang di CAREMOM</h1>
+        <p>Sistem Pakar Rekomendasi Asupan Gizi dan Suplemen untuk Ibu Hamil</p>
+        <p>Dapatkan rekomendasi gizi personal berdasarkan kondisi kesehatan dan kebutuhan Anda</p>
+        <div class="mt-4">
+            <a href="register" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus"></i> Daftar Sekarang
+            </a>
+            <a href="login" class="btn btn-outline btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="container">
+    <div class="text-center mb-4">
+        <h2>Mengapa Memilih CAREMOM?</h2>
+        <p>Layanan kami didesain khusus untuk mendukung kesehatan ibu hamil</p>
+    </div>
+    
+    <div class="features">
+        <div class="feature-card fade-in">
+            <i class="fas fa-stethoscope"></i>
+            <h3>Sistem Pakar</h3>
+            <p>Menggunakan metode Forward Chaining untuk memberikan rekomendasi yang akurat berdasarkan data medis terpercaya</p>
+        </div>
+        
+        <div class="feature-card fade-in">
+            <i class="fas fa-utensils"></i>
+            <h3>Rekomendasi Personal</h3>
+            <p>Rekomendasi gizi dan suplemen yang disesuaikan dengan kondisi kesehatan, trimester, dan kebutuhan individu</p>
+        </div>
+    </div>
+    <div class="features">
+        <div class="feature-card fade-in">
+            <i class="fas fa-database"></i>
+            <h3>Data Terpercaya</h3>
+            <p>Berdasarkan standar Kemenkes RI, WHO, dan rekomendasi ACOG untuk memastikan keakuratan informasi</p>
+        </div>
+        
+        <div class="feature-card fade-in">
+            <i class="fas fa-mobile-alt"></i>
+            <h3>Mudah Digunakan</h3>
+            <p>Antarmuka yang user-friendly dan dapat diakses kapan saja melalui perangkat mobile maupun desktop</p>
+        </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-info-circle"></i> Tentang CAREMOM</h2>
+        </div>
+        <div class="about-content" padding="2px">
+            <h3>Apa itu CAREMOM?</h3>
+            <p>CAREMOM adalah sistem pakar berbasis web yang dirancang khusus untuk memberikan rekomendasi asupan gizi dan suplemen bagi ibu hamil. Sistem ini menggunakan metode Forward Chaining dalam kecerdasan buatan untuk menganalisis data kesehatan dan memberikan rekomendasi yang personal.</p>
+            <br>
+            <h3>Manfaat CAREMOM</h3>
+            <ul>
+                <li>Memastikan kecukupan gizi selama kehamilan</li>
+                <li>Mencegah komplikasi kehamilan akibat kekurangan gizi</li>
+                <li>Memberikan panduan suplemen yang tepat</li>
+                <li>Memantau perkembangan kesehatan ibu dan janin</li>
+                <li>Mendukung pertumbuhan optimal janin</li>
+            </ul>
+            <br>
+            <h3>Metode yang Digunakan</h3>
+            <p>Sistem kami menggunakan metode <strong>Forward Chaining</strong> yang merupakan teknik inferensi dalam sistem pakar. Metode ini bekerja dengan mencocokkan fakta-fakta yang dimasukkan pengguna dengan aturan-aturan yang telah ditetapkan berdasarkan pengetahuan medis terpercaya.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="container text-center">
+        <p>&copy; 2025 CAREMOM - Sistem Pakar Rekomendasi Gizi Ibu Hamil. All rights reserved.</p>
+        <p>Dikembangkan dengan   <i class="fas fa-heart"></i>   untuk kesehatan ibu dan anak Indonesia</p>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/index.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}CAREMOM - Sistem Pakar Rekomendasi Gizi Ibu Hamil{%
+      endblock %}
+    </title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <div class="container">
+        <nav>
+          <div class="logo">
+            <i class="fas fa-heart"></i>
+            <span>CAREMOM</span>
+          </div>
+          <ul class="nav-links">
+            {% block nav_links %}
+            <!-- Navigation links will be overridden by child templates -->
+            {% endblock %}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      {% block content %}
+      <!-- Content will be overridden by child templates -->
+      {% endblock %}
+    </main>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts %}
+    <!-- Additional scripts will be added by child templates -->
+    {% endblock %}
+  </body>
+</html>

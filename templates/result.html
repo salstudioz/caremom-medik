@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Hasil Rekomendasi - CAREMOM{% endblock %}
+
+{% block nav_links %}
+<li><a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a></li>
+<li><a href="{{ url_for('getrecommendation') }}"><i class="fas fa-stethoscope"></i> Rekomendasi</a></li>
+<li><a href="{{ url_for('result') }}" class="active"><i class="fas fa-chart-line"></i> Hasil</a></li>
+{% if session.get('role') == 'admin' %}
+<li><a href="{{ url_for('admin') }}"><i class="fas fa-cog"></i> Admin</a></li>
+{% endif %}
+<li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+{% endblock %}
+
+{% block content %}
+<section class="container" style="margin-top: 2rem;">
+    <!-- Alert Messages -->
+    <div id="alertContainer"></div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-chart-line"></i> Hasil Rekomendasi Gizi</h2>
+            <p class="card-subtitle">Rekomendasi gizi dan suplemen personal untuk Anda</p>
+            {% if current_recommendation %}
+                <div class="text-sm text-muted">
+                    <i class="fas fa-calendar"></i>
+                    Dibuat pada: {{ current_recommendation.created_at.strftime('%d %B %Y') }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            {% if current_recommendation %}
+                <!-- PERBAIKAN: Ganti penggunaan from_json filter -->
+                {% if current_recommendation.gizi_parsed %}
+                    {% set gizi = current_recommendation.gizi_parsed %}
+                {% else %}
+                    {% set gizi = {} %}
+                {% endif %}
+                
+                {% if current_recommendation.suplemen_parsed %}
+                    {% set suplemen = current_recommendation.suplemen_parsed %}
+                {% else %}
+                    {% set suplemen = [] %}
+                {% endif %}
+                
+                {% set catatan = current_recommendation.catatan %}
+                
+                <div class="result-grid">
+                    <!-- Rekomendasi Gizi -->
+                    <div class="result-section">
+                        <h3><i class="fas fa-utensils"></i> Rekomendasi Gizi Harian</h3>
+                        <div class="nutrition-grid">
+                            {% if gizi %}
+                                {% for nutrient, value in gizi.items() %}
+                                    <div class="nutrition-item">
+                                        <div class="nutrition-value">{{ value }}</div>
+                                        <div class="nutrition-label">
+                                            {% if nutrient == 'kalori' %}Kalori (kkal)
+                                            {% elif nutrient == 'protein' %}Protein (g)
+                                            {% elif nutrient == 'karbohidrat' %}Karbohidrat (g)
+                                            {% elif nutrient == 'lemak' %}Lemak (g)
+                                            {% elif nutrient == 'kalsium' %}Kalsium (mg)
+                                            {% elif nutrient == 'zat_besi' %}Zat Besi (mg)
+                                            {% elif nutrient == 'asam_folat' %}Asam Folat (mcg)
+                                            {% else %}{{ nutrient|replace('_', ' ')|title }}{% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p>Data gizi tidak tersedia</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Rekomendasi Suplemen -->
+                    <div class="result-section">
+                        <h3><i class="fas fa-pills"></i> Rekomendasi Suplemen</h3>
+                        <div id="suplemenRecommendations">
+                            {% if suplemen and suplemen|length > 0 %}
+                                {% for sup in suplemen %}
+                                    <div class="recommendation-item supplement-item">
+                                        <i class="fas fa-capsules"></i>
+                                        <div>
+                                            <h4>{{ sup }}</h4>
+                                            <p>Rekomendasi suplemen berdasarkan kondisi kesehatan Anda</p>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p>Tidak ada rekomendasi suplemen khusus</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Catatan Khusus -->
+                    {% if catatan %}
+                        <div class="result-section">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Catatan Khusus</h3>
+                            <div class="notes-list">
+                                {% for cat in catatan.split(';') %}
+                                    {% if cat.strip() %}
+                                        <div class="recommendation-item">
+                                            <i class="fas fa-info-circle text-info"></i>
+                                            <div>
+                                                <p>{{ cat.strip() }}</p>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('getrecommendation') }}" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> Buat Rekomendasi Baru
+                    </a>
+                    <button onclick="window.print()" class="btn btn-outline">
+                        <i class="fas fa-print"></i> Cetak Hasil
+                    </button>
+                    {% if all_recommendations|length > 1 %}
+                        <button class="btn btn-outline" id="shareBtn" style="display: none;">
+                            <i class="fas fa-share"></i> Bagikan
+                        </button>
+                    {% endif %}
+                </div>
+
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list fa-3x text-muted"></i>
+                    <h3>Belum Ada Rekomendasi</h3>
+                    <p>Silakan isi form rekomendasi terlebih dahulu untuk mendapatkan rekomendasi gizi personal</p>
+                    <a href="{{ url_for('getrecommendation') }}" class="btn btn-primary">
+                        <i class="fas fa-stethoscope"></i> Isi Form Rekomendasi
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Riwayat Rekomendasi -->
+    {% if all_recommendations and all_recommendations|length > 1 %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-history"></i> Riwayat Rekomendasi</h3>
+            </div>
+            <div class="card-body">
+                <div class="recommendation-history">
+                    {% for rec in all_recommendations %}
+                        {% set is_current = current_recommendation and rec.id == current_recommendation.id %}
+                        <div class="recommendation-item {% if is_current %}current{% endif %}">
+                            <i class="fas fa-file-medical"></i>
+                            <div class="flex-grow">
+                                <h4>Rekomendasi {{ rec.created_at.strftime('%d %B %Y') }}</h4>
+                                <!-- PERBAIKAN: Ganti field yang salah -->
+                                <p>Trimester {{ rec.trimester }} - {{ rec.usia_kehamilan }} minggu</p>
+                                <p><strong>Nama:</strong> {{ rec.nama_lengkap }}</p>
+                            </div>
+                            <div>
+                                <a href="{{ url_for('result', id=rec.id) }}" class="btn btn-sm {% if is_current %}btn-primary{% else %}btn-outline{% endif %}">
+                                    {% if is_current %}Sedang Ditampilkan{% else %}Lihat{% endif %}
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/result.js') }}"></script>
+{% endblock %}
